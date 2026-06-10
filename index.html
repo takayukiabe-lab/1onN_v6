@@ -1,0 +1,1522 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>1onN 日程登録依頼 プロトタイプ</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',sans-serif;background:#f5f6f8;font-size:14px;line-height:1.5;color:#1a1a2e}
+a{text-decoration:none;color:inherit;cursor:pointer}
+
+/* ===== HR HEADER ===== */
+.hr-hdr{background:#fff;border-bottom:1px solid #e8eaed;position:sticky;top:0;z-index:200}
+.hr-hdr-in{padding:0 0 0 24px;height:56px;display:flex;align-items:center}
+.logo-hr{display:flex;align-items:center;gap:9px;text-decoration:none;margin-right:28px;flex-shrink:0}
+.logo-txts{display:flex;flex-direction:column;line-height:1}
+.logo-biz{font-size:8px;font-weight:700;letter-spacing:.12em;color:#1e4da1}
+.logo-row{display:flex;align-items:flex-end;gap:4px}
+.logo-cam{font-size:17px;font-weight:700;color:#1e4da1;letter-spacing:-.3px}
+.hr-nav{display:flex;align-items:stretch;height:56px;flex:1}
+.hr-nav a{display:flex;align-items:center;padding:0 18px;font-size:13px;color:#444;white-space:nowrap;border-bottom:2px solid transparent;cursor:pointer}
+.hr-nav a:hover{background:#f4f6fb}
+.hr-nav a.active{background:#1e3a7a;color:#fff;font-weight:600}
+.hr-nav .more-btn{display:flex;align-items:center;padding:0 14px;font-size:14px;color:#444;cursor:pointer;font-weight:700}
+
+/* ===== OB/OG HEADER ===== */
+.obog-hdr{background:#fff;border-bottom:1px solid #e8eaed;position:sticky;top:0;z-index:200}
+.obog-hdr-in{padding:0 24px;height:56px;display:flex;align-items:center}
+.logo-obog{display:flex;align-items:center;gap:9px;text-decoration:none;margin-right:auto}
+.logo-tag{font-size:9px;color:#1e4da1;font-weight:600;border:1.5px solid #1e4da1;border-radius:3px;padding:1px 5px;margin-bottom:1px;white-space:nowrap}
+.obog-nav{display:flex;align-items:center;gap:4px}
+.obog-nav a{padding:7px 18px;font-size:13px;color:#555;border-radius:6px;cursor:pointer}
+.obog-nav a:hover{background:#f4f6fb}
+.obog-nav a.active{background:#1e4da1;color:#fff;font-weight:600}
+.usr{display:flex;align-items:center;gap:7px;margin-left:20px;font-size:13px;color:#555;cursor:pointer}
+.ava{width:32px;height:32px;border-radius:50%;background:#e8eaed;display:flex;align-items:center;justify-content:center}
+
+/* ===== TOAST ===== */
+.toast{display:none;background:#1e4da1;color:#fff;padding:11px 24px;font-size:13px;font-weight:500;text-align:center}
+.toast.show{display:block}
+
+/* ===== MAIN ===== */
+.page{display:none}
+.page.active{display:block}
+.main{padding:32px 24px 60px;max-width:1100px;margin:0 auto}
+.main-sm{padding:32px 24px 60px;max-width:660px;margin:0 auto}
+
+/* page title */
+.ptitle{font-size:22px;font-weight:600;color:#1a1a2e;padding-left:13px;border-left:4px solid #1e4da1;margin-bottom:6px}
+.psubtitle{font-size:13px;color:#888;margin-bottom:24px;padding-left:17px}
+
+/* ===== LIST PAGE ===== */
+.tab-row{display:flex;gap:0;margin-bottom:24px;border:1.5px solid #1e4da1;border-radius:6px;overflow:hidden}
+.tab-row a{flex:1;display:flex;align-items:center;justify-content:center;padding:12px 0;font-size:14px;color:#1e4da1;cursor:pointer;background:#fff}
+.tab-row a.active{background:#1e4da1;color:#fff;font-weight:600}
+.tab-row a+a{border-left:1.5px solid #1e4da1}
+
+.filter-tabs{display:flex;gap:0;margin-bottom:16px}
+.filter-tab{padding:7px 20px;font-size:13px;border:1.5px solid #1e4da1;cursor:pointer;background:#fff;color:#1e4da1;font-family:inherit}
+.filter-tab:first-child{border-radius:6px 0 0 6px}
+.filter-tab:last-child{border-radius:0 6px 6px 0;border-left-width:0}
+.filter-tab.active{background:#1e4da1;color:#fff;font-weight:600}
+
+.list-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.list-header h2{font-size:16px;font-weight:600}
+.list-actions{display:flex;gap:10px}
+.pagination{font-size:13px;color:#666;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.pagination span{cursor:pointer;color:#1e4da1}
+.pagination .cur{font-weight:700;color:#1a1a2e}
+
+.tbl{width:100%;border-collapse:collapse;background:#fff;border-radius:8px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.tbl thead tr{background:#2d2d3a;color:#fff}
+.tbl th{padding:11px 16px;font-size:12.5px;font-weight:500;text-align:left}
+.tbl td{padding:14px 16px;border-bottom:1px solid #f0f1f3;vertical-align:top}
+.tbl tbody tr:last-child td{border-bottom:none}
+.tbl tbody tr:hover td{background:#f8f9fc}
+.list-name{font-size:13.5px;font-weight:500;color:#1e4da1;cursor:pointer;line-height:1.4;margin-bottom:2px}
+.list-name:hover{text-decoration:underline}
+.list-sub{font-size:12px;color:#888}
+.date-count{font-size:13px;color:#555;white-space:nowrap}
+.badge-cancel{display:inline-block;background:#fff3f0;color:#d94444;border:1px solid #fcc;border-radius:4px;font-size:11px;padding:2px 8px;white-space:nowrap}
+.tbl-icon-btns{display:flex;gap:4px}
+.icon-btn{background:none;border:none;cursor:pointer;padding:5px;border-radius:5px;color:#888}
+.icon-btn:hover{background:#f0f1f3;color:#1e4da1}
+
+/* ===== DETAIL PAGE ===== */
+.detail-card{background:#fff;border:1px solid #e8eaed;border-radius:8px;padding:20px 22px;margin-bottom:24px}
+.detail-title-row{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:4px}
+.detail-name{font-size:16px;font-weight:600}
+.detail-sub{font-size:13px;color:#888;margin-bottom:6px}
+.detail-count{font-size:13px;color:#555}
+.empty-state{padding:60px 20px;text-align:center;color:#888}
+.empty-state p:first-child{font-size:15px;font-weight:500;color:#555;margin-bottom:6px}
+.empty-state p:last-child{font-size:13px}
+
+/* visit schedule table */
+.vtbl{width:100%;border-collapse:collapse}
+.vtbl thead tr{background:#2d2d3a;color:#fff}
+.vtbl th{padding:10px 16px;font-size:12.5px;font-weight:500;text-align:left}
+.vtbl td{padding:14px 16px;border-bottom:1px solid #f0f1f3;vertical-align:middle}
+
+/* ===== FORM PAGE ===== */
+.form-section{background:#fff;border:1px solid #e8eaed;border-radius:8px;padding:22px;margin-bottom:20px}
+.form-section-title{font-size:14px;font-weight:600;margin-bottom:4px}
+.form-section-sub{font-size:12px;color:#888;margin-bottom:18px}
+.form-section-title+.form-section-sub{margin-top:4px}
+.form-divider{border:none;border-top:1px solid #e8eaed;margin:18px 0}
+.fg{display:flex;flex-direction:column;gap:6px;margin-bottom:18px}
+.fg:last-child{margin-bottom:0}
+.flbl{font-size:12.5px;color:#444;font-weight:500}
+.req{color:#d94444;margin-left:2px}
+.inp{height:40px;border:1.5px solid #d1d5db;border-radius:6px;padding:0 12px;font-size:13px;color:#1a1a2e;background:#fff;font-family:inherit;outline:none;width:100%}
+.inp:focus{border-color:#1e4da1;box-shadow:0 0 0 3px rgba(30,77,161,.08)}
+.inp.err{border-color:#d94444}
+.errmsg{font-size:11.5px;color:#d94444;margin-top:2px}
+.sel{height:40px;border:1.5px solid #d1d5db;border-radius:6px;padding:0 10px;font-size:13px;color:#1a1a2e;background:#fff;font-family:inherit;outline:none}
+.sel:focus{border-color:#1e4da1}
+.inp-sm{width:100px}
+.inp-md{width:160px}
+.radio-row{display:flex;gap:24px;align-items:center}
+.radio-row label{display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer}
+.form-row{display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap}
+.form-row .fg{margin-bottom:0}
+.between{display:flex;align-items:center;gap:8px}
+.between-lbl{font-size:13px;color:#666;flex-shrink:0}
+.hint{font-size:11.5px;color:#888;margin-top:3px}
+.toggle-row{display:flex;align-items:center;gap:10px}
+.toggle{position:relative;display:inline-block;width:38px;height:22px;flex-shrink:0}
+.toggle input{opacity:0;width:0;height:0;position:absolute}
+.toggle-slider{position:absolute;cursor:pointer;inset:0;background:#ccc;border-radius:22px;transition:.2s}
+.toggle-slider::before{content:'';position:absolute;width:16px;height:16px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:.2s}
+.toggle input:checked+.toggle-slider{background:#22c58b}
+.toggle input:checked+.toggle-slider::before{transform:translateX(16px)}
+.checkbox-label{display:flex;align-items:flex-start;gap:8px;cursor:pointer;font-size:13px}
+.checkbox-label input{margin-top:2px;flex-shrink:0;accent-color:#1e4da1;width:15px;height:15px}
+.checkbox-sublabel{font-size:11.5px;color:#888;margin-top:2px}
+.support-expand{border:1.5px solid #1e4da1;border-radius:8px;padding:16px;margin-top:12px;background:#f8faff}
+.support-inner{display:flex;flex-direction:column;gap:12px}
+.support-row{display:flex;align-items:center;gap:10px;font-size:13px;color:#444}
+.cta-wrap{display:flex;justify-content:center;padding:12px 0 0}
+.btn-cta{height:48px;padding:0 72px;background:#1e3a7a;color:#fff;border:none;border-radius:30px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit}
+.btn-cta:hover{background:#17306a}
+
+/* ===== REQUEST DETAIL PAGE ===== */
+.rd-header-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.rd-card{background:#fff;border:1px solid #e8eaed;border-radius:8px;padding:20px 22px;margin-bottom:16px}
+.rd-card-title{font-size:14px;font-weight:600;margin-bottom:4px}
+.rd-card-sub{font-size:12px;color:#888;margin-bottom:14px}
+.rd-divider{border:none;border-top:1px solid #e8eaed;margin:14px 0}
+.kv-list{display:grid;grid-template-columns:max-content 1fr;gap:8px 20px;align-items:start}
+.kv-k{font-size:13px;font-weight:600;color:#444;white-space:nowrap}
+.kv-v{font-size:13px;color:#1a1a2e}
+.unsettled{font-size:13px;color:#aaa}
+.rd-placeholder{background:#f0f1f3;border-radius:6px;height:180px;display:flex;align-items:center;justify-content:center;color:#aaa;font-size:13px;margin-top:12px}
+.rd-edit-row{display:flex;justify-content:flex-end;margin-top:12px}
+
+/* ===== BUTTONS ===== */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 18px;height:36px;border-radius:6px;font-size:13px;font-family:inherit;cursor:pointer;border:1.5px solid transparent;white-space:nowrap}
+.btn-primary{background:#1e4da1;color:#fff;border-color:#1e4da1}
+.btn-primary:hover{background:#1a3e8a}
+.btn-outline{background:#fff;color:#1e4da1;border-color:#1e4da1}
+.btn-outline:hover{background:#f0f4fb}
+.btn-outline-gray{background:#fff;color:#444;border-color:#d1d5db}
+.btn-outline-gray:hover{background:#f4f5f7}
+.btn-lg{height:42px;padding:0 28px;font-size:14px;border-radius:30px}
+
+/* ===== MODALS ===== */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:500;display:flex;align-items:center;justify-content:center}
+.overlay.hidden{display:none}
+.modal{background:#fff;border-radius:10px;min-width:500px;max-width:96vw;max-height:92vh;overflow-y:auto;box-shadow:0 8px 40px rgba(0,0,0,.18)}
+.modal-header{display:flex;align-items:center;justify-content:space-between;padding:16px 22px;border-bottom:1px solid #e8eaed}
+.modal-title{font-size:15px;font-weight:600}
+.modal-close{background:none;border:none;cursor:pointer;font-size:18px;color:#888;line-height:1;padding:2px 6px}
+.modal-body{padding:22px}
+.modal-footer{display:flex;border-top:1px solid #e8eaed}
+.modal-footer button{flex:1;height:52px;border:none;font-size:14px;font-family:inherit;cursor:pointer;font-weight:500}
+.modal-footer .mf-cancel{background:#fff;color:#444;border-right:1px solid #e8eaed}
+.modal-footer .mf-cancel:hover{background:#f4f5f7}
+.modal-footer .mf-ok{background:#fff;color:#1e4da1}
+.modal-footer .mf-ok:hover{background:#f0f4fb}
+
+/* Add modal (3 options) */
+.add-opt{display:flex;align-items:center;gap:16px;padding:16px 0;border-bottom:1px solid #e8eaed;cursor:pointer}
+.add-opt:last-child{border-bottom:none}
+.add-opt:hover{background:#f8faff;margin:0 -22px;padding:16px 22px}
+.add-opt-icon{width:44px;height:44px;border-radius:8px;background:#eef2fb;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.add-opt-body{flex:1}
+.add-opt-title{font-size:14px;font-weight:600;margin-bottom:3px;display:flex;align-items:center;gap:8px}
+.add-opt-desc{font-size:12.5px;color:#666}
+.add-opt.new-feat{border:2px dashed #1e4da1;border-radius:8px;padding:14px;margin-top:4px}
+.add-opt.new-feat:hover{background:#f0f4fb;margin:4px 0 0 0;padding:14px}
+.tag-done{display:inline-block;background:#e8f0fe;color:#1e4da1;border-radius:4px;font-size:11px;padding:1px 7px;font-weight:600}
+
+/* Publish modal */
+.pub-panel{background:#fff;border:1px solid #e8eaed;border-radius:12px;padding:24px;min-width:340px}
+.pub-panel-title{font-size:16px;font-weight:700;margin-bottom:16px}
+.pub-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;font-size:14px}
+.pub-url-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:46px;border:1.5px solid #1e4da1;border-radius:30px;background:#fff;color:#1e4da1;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit}
+.pub-url-btn:hover{background:#f0f4fb}
+.pub-copied{color:#22c58b;font-size:12px;text-align:center;margin-top:8px;min-height:18px}
+
+/* Confirm dialog */
+.confirm-modal{min-width:500px;max-width:560px}
+.confirm-list{list-style:none;padding:0;margin:12px 0}
+.confirm-list li{font-size:13px;color:#1a1a2e;padding:3px 0}
+.confirm-list li::before{content:'・';color:#1e4da1}
+
+/* ===== OB/OG LOGIN ===== */
+.login-wrap{min-height:calc(100vh - 56px);background:#f5f6f8;display:flex;flex-direction:column;align-items:center;padding:40px 20px 60px}
+.login-card{background:#fff;border:1px solid #e8eaed;border-radius:8px;width:100%;max-width:380px;padding:28px 28px 22px}
+.login-social{width:100%;height:44px;border-radius:6px;font-size:13.5px;font-weight:600;font-family:inherit;cursor:pointer;margin-bottom:10px;display:flex;align-items:center;justify-content:center}
+.btn-apple{background:#000;color:#fff;border:none}
+.btn-fb{background:#1877f2;color:#fff;border:none}
+.or-divider{display:flex;align-items:center;gap:10px;margin:12px 0;color:#bbb;font-size:12px}
+.or-divider::before,.or-divider::after{content:'';flex:1;height:1px;background:#e8eaed}
+.login-inp{width:100%;height:40px;border:1.5px solid #c8cdd6;border-radius:5px;padding:0 10px;font-size:13px;margin-bottom:10px;font-family:inherit;outline:none;background:#f5f6f8}
+.login-inp:focus{border-color:#1e4da1;background:#fff}
+.login-lbl{font-size:12px;color:#666;margin-bottom:4px}
+.btn-login{width:100%;height:40px;background:#1e4da1;color:#fff;border:none;border-radius:5px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;margin-top:8px}
+.login-links{margin-top:12px;text-align:center;font-size:12.5px;color:#1e4da1;cursor:pointer}
+.login-student{margin-top:16px;text-align:center}
+.login-student span{display:inline-block;padding:6px 22px;border:1.5px solid #d1d5db;border-radius:5px;font-size:13px;color:#555;cursor:pointer}
+.login-footer-logo{margin-top:32px;opacity:.5}
+.login-footer-links{display:flex;gap:16px;font-size:11.5px;color:#888;margin-top:12px;justify-content:center}
+
+/* ===== OB/OG REGISTER ===== */
+.reg-card{background:#fff;border:1px solid #e8eaed;border-radius:8px;padding:18px 22px;margin-bottom:18px}
+.reg-ttl{font-size:13.5px;font-weight:600;margin-bottom:12px}
+.regcols{display:flex;border:1px solid #e8eaed;border-radius:6px;overflow:hidden;margin-bottom:13px}
+.rc{flex:1;text-align:center;padding:11px 14px;border-right:1px solid #e8eaed}
+.rc:last-child{border-right:none}
+.rc-l{font-size:11px;color:#999;margin-bottom:5px}
+.rc-v{font-size:15px;font-weight:600;color:#1a1a2e}
+.stbar{background:#eef7f4;border-radius:6px;padding:10px 15px}
+.stbar-green{font-size:12px;font-weight:600;color:#2a7a5e;margin-bottom:2px}
+.stbar-body{font-size:13px;color:#1a1a2e}
+.stbar-body span{font-size:11px;color:#888}
+
+.slots-card{background:#fff;border:1px solid #e8eaed;border-radius:8px;overflow:hidden;margin-bottom:24px}
+.slots-hdr{padding:10px 18px;font-size:13px;color:#777;border-bottom:1px solid #e8eaed}
+.slots-hdr strong{color:#1a1a2e}
+.slot-row{display:flex;align-items:center;padding:12px 18px;border-bottom:1px solid #f2f3f5;gap:14px}
+.slot-row:last-child{border-bottom:none}
+.slot-tm{font-size:13px;font-weight:600;color:#1a1a2e;min-width:200px;white-space:nowrap}
+.slot-url{flex:1;font-size:11px;color:#bbb;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.slot-acts{display:flex;gap:4px;flex-shrink:0}
+.ibtn{background:none;border:none;cursor:pointer;padding:4px 5px;border-radius:4px;color:#aaa}
+.ibtn:hover{background:#f4f5f7;color:#d94444}
+
+.form-card{background:#fff;border:1px solid #e8eaed;border-radius:8px;padding:22px;margin-bottom:18px}
+.frow{display:flex;gap:20px;align-items:flex-end;margin-bottom:18px;flex-wrap:wrap}
+.frow:last-child{margin-bottom:0}
+.frow .fg{margin-bottom:0}
+.inp-time{height:40px;border:1.5px solid #d1d5db;border-radius:6px;padding:0 10px;font-size:13px;font-family:inherit;outline:none}
+.inp-time:focus{border-color:#1e4da1}
+.etlbl{font-size:13px;color:#666;padding-bottom:10px;white-space:nowrap}
+.inp-url{height:40px;border:1.5px solid #d1d5db;border-radius:6px;padding:0 12px;font-size:13px;font-family:inherit;width:100%;outline:none}
+.inp-url:focus{border-color:#1e4da1}
+.addbtn{display:inline-flex;align-items:center;height:38px;padding:0 22px;margin-top:12px;border:1.5px solid #d1d5db;border-radius:20px;background:#fff;font-size:13px;color:#333;cursor:pointer;font-family:inherit}
+.addbtn:hover{background:#f4f5f7}
+
+/* Dropdown */
+.dw{position:relative;display:inline-block}
+.dfield{display:flex;align-items:center;justify-content:space-between;height:40px;border:1.5px solid #d1d5db;border-radius:6px;padding:0 12px;cursor:pointer;font-size:13px;background:#fff;min-width:180px;user-select:none;gap:8px}
+.dfield:hover{border-color:#aab}
+.fpop{position:absolute;top:calc(100%+6px);left:0;z-index:500;background:#fff;border:1px solid #c8cdd6;border-radius:10px;box-shadow:0 4px 16px rgba(0,0,0,.1)}
+.dlist{width:280px;max-height:264px;overflow-y:auto;padding:6px}
+.dli{padding:9px 12px;border-radius:6px;cursor:pointer;font-size:13px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.dli:hover{background:#f0f4fb}
+.dli.on{background:#1e4da1;color:#fff}
+.dli .dc{font-size:11px;color:#bbb}
+.dli.on .dc{color:#b5d0f5}
+
+.reg-btm{border-top:1px solid #e8eaed;padding:16px 24px;background:#fff;display:flex;justify-content:center;margin-top:8px;position:sticky;bottom:0}
+.reg-cta{height:46px;padding:0 68px;background:#1a3a6c;color:#fff;border:none;border-radius:6px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit}
+.reg-cta:hover{opacity:.9}
+
+/* ===== OB/OG LIST ===== */
+.obog-schedule-card{background:#fff;border:1px solid #e8eaed;border-radius:8px;padding:0;margin-bottom:16px;overflow:hidden}
+.osc-header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px 10px}
+.osc-date{font-size:16px;font-weight:700;color:#1a1a2e}
+.osc-list-name{font-size:12.5px;color:#666;margin-top:2px}
+.status-badge{display:inline-block;padding:3px 10px;border-radius:4px;font-size:12px;font-weight:600}
+.status-open{background:#1e9e6f;color:#fff}
+.status-closed{background:#fff;color:#888;border:1px solid #ccc}
+.status-pre{background:#fff;color:#1e4da1;border:1px solid #1e4da1}
+.osc-body{padding:0 18px 14px}
+.osc-info-row{display:flex;align-items:flex-start;gap:8px;margin-bottom:8px;color:#1e4da1;font-size:13px}
+.osc-info-row a{color:#1e4da1;text-decoration:underline;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;max-width:480px}
+.osc-attendee{display:flex;align-items:center;gap:7px;font-size:13px;color:#444;margin-bottom:8px}
+.osc-warning{font-size:12px;color:#888;margin-bottom:12px}
+.osc-actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn-ghost{height:34px;padding:0 14px;background:#f4f5f7;color:#666;border:none;border-radius:5px;font-size:12.5px;cursor:pointer;font-family:inherit}
+.btn-ghost:disabled{opacity:.4;cursor:not-allowed}
+.btn-cancel{height:34px;padding:0 14px;background:#fff;color:#1e4da1;border:1.5px solid #1e4da1;border-radius:5px;font-size:12.5px;cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:5px}
+.btn-cancel:hover{background:#f0f4fb}
+
+/* ===== LOGIN FOOTER ===== */
+.site-footer{background:#fff;border-top:1px solid #e8eaed;padding:18px 24px;display:flex;align-items:center;justify-content:space-between}
+.footer-links{display:flex;gap:14px;font-size:12px;color:#888}
+.copyright{font-size:11px;color:#aaa}
+
+/* Misc */
+.section-hd{font-size:14px;font-weight:600;color:#1a1a2e;margin-bottom:4px}
+.section-sub{font-size:12.5px;color:#888;margin-bottom:16px}
+.back-link{display:inline-flex;align-items:center;gap:5px;color:#1e4da1;font-size:13px;margin-bottom:20px;cursor:pointer}
+.back-link:hover{text-decoration:underline}
+.test-access-bar{background:#fff8e6;border:1px solid #f0d070;border-radius:6px;padding:10px 16px;margin-bottom:20px;font-size:13px;color:#7a5800;display:flex;align-items:center;justify-content:space-between}
+</style>
+</head>
+<body>
+
+<!-- ===================== HR HEADER ===================== -->
+<header class="hr-hdr" id="hr-header" style="display:none">
+  <div class="hr-hdr-in">
+    <a class="logo-hr">
+      <svg width="26" height="26" viewBox="0 0 28 28" fill="none">
+        <circle cx="14" cy="14" r="13" stroke="#1e4da1" stroke-width="1.2"/>
+        <circle cx="14" cy="14" r="2" fill="#1e4da1"/>
+        <line x1="14" y1="2" x2="14" y2="26" stroke="#1e4da1" stroke-width="1.3" stroke-linecap="round"/>
+        <line x1="3" y1="8.5" x2="25" y2="19.5" stroke="#1e4da1" stroke-width="1.3" stroke-linecap="round"/>
+        <line x1="25" y1="8.5" x2="3" y2="19.5" stroke="#1e4da1" stroke-width="1.3" stroke-linecap="round"/>
+        <circle cx="14" cy="2.5" r="1.2" fill="#1e4da1"/><circle cx="14" cy="25.5" r="1.2" fill="#1e4da1"/>
+        <circle cx="3.2" cy="8.8" r="1.2" fill="#1e4da1"/><circle cx="24.8" cy="19.2" r="1.2" fill="#1e4da1"/>
+        <circle cx="24.8" cy="8.8" r="1.2" fill="#1e4da1"/><circle cx="3.2" cy="19.2" r="1.2" fill="#1e4da1"/>
+      </svg>
+      <div class="logo-txts">
+        <span class="logo-biz">BIZREACH</span>
+        <div class="logo-row"><span class="logo-cam">CAMPUS</span></div>
+      </div>
+    </a>
+    <nav class="hr-nav">
+      <a class="active" onclick="goTo('hr-list')">OB/OG</a>
+      <a>学生検索</a>
+      <a>申込管理</a>
+      <a>インターン</a>
+      <a>イベント</a>
+      <a>投稿</a>
+      <a>メッセージ</a>
+      <span class="more-btn">»</span>
+    </nav>
+  </div>
+</header>
+
+<!-- ===================== OB/OG HEADER ===================== -->
+<header class="obog-hdr" id="obog-header" style="display:none">
+  <div class="obog-hdr-in">
+    <a class="logo-obog">
+      <svg width="26" height="26" viewBox="0 0 28 28" fill="none">
+        <circle cx="14" cy="14" r="13" stroke="#1e4da1" stroke-width="1.2"/>
+        <circle cx="14" cy="14" r="2" fill="#1e4da1"/>
+        <line x1="14" y1="2" x2="14" y2="26" stroke="#1e4da1" stroke-width="1.3" stroke-linecap="round"/>
+        <line x1="3" y1="8.5" x2="25" y2="19.5" stroke="#1e4da1" stroke-width="1.3" stroke-linecap="round"/>
+        <line x1="25" y1="8.5" x2="3" y2="19.5" stroke="#1e4da1" stroke-width="1.3" stroke-linecap="round"/>
+        <circle cx="14" cy="2.5" r="1.2" fill="#1e4da1"/><circle cx="14" cy="25.5" r="1.2" fill="#1e4da1"/>
+        <circle cx="3.2" cy="8.8" r="1.2" fill="#1e4da1"/><circle cx="24.8" cy="19.2" r="1.2" fill="#1e4da1"/>
+        <circle cx="24.8" cy="8.8" r="1.2" fill="#1e4da1"/><circle cx="3.2" cy="19.2" r="1.2" fill="#1e4da1"/>
+      </svg>
+      <div class="logo-txts">
+        <span class="logo-biz">BIZREACH</span>
+        <div class="logo-row">
+          <span class="logo-cam">CAMPUS</span>
+          <span class="logo-tag">for OB/OG</span>
+        </div>
+      </div>
+    </a>
+    <nav class="obog-nav">
+      <a>メッセージ</a>
+      <a class="active">グループ訪問</a>
+      <a>ヘルプ</a>
+    </nav>
+    <div class="usr" id="obog-username">
+      <span>COB COB 様</span>
+      <div class="ava">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+          <circle cx="10" cy="8" r="3.5" fill="#94a3b8"/>
+          <path d="M3 18c0-3.9 3.1-7 7-7s7 3.1 7 7" stroke="#94a3b8" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <span style="font-size:10px;color:#aaa">▾</span>
+    </div>
+  </div>
+</header>
+
+<!-- ===================== TOAST ===================== -->
+<div class="toast" id="global-toast"></div>
+
+<!-- ===================== PAGE: HR LIST ===================== -->
+<div class="page" id="page-hr-list">
+  <div class="main">
+    <h1 class="ptitle">OB/OG</h1>
+    <div style="display:flex;gap:0;margin-bottom:20px;border:1.5px solid #1e4da1;border-radius:6px;overflow:hidden">
+      <a style="flex:1;display:flex;align-items:center;justify-content:center;padding:13px 0;font-size:14px;color:#1e4da1;cursor:pointer">OB/OG一覧</a>
+      <a style="flex:1;display:flex;align-items:center;justify-content:center;padding:13px 0;font-size:14px;color:#1e4da1;cursor:pointer;border-left:1.5px solid #1e4da1">OB/OGグループ</a>
+      <a style="flex:1;display:flex;align-items:center;justify-content:center;padding:13px 0;font-size:14px;background:#1e4da1;color:#fff;font-weight:600;cursor:pointer;border-left:1.5px solid #1e4da1">グループOB/OG訪問日程</a>
+    </div>
+    <div style="display:flex;gap:0;margin-bottom:20px">
+      <button onclick="void(0)" style="flex:1;padding:8px;border:1.5px solid #1e4da1;background:#fff;color:#1e4da1;font-size:13px;cursor:pointer;font-family:inherit;border-radius:6px 0 0 6px">企業公認</button>
+      <button onclick="void(0)" style="flex:1;padding:8px;border:1.5px solid #1e4da1;border-left:none;background:#f0f4fb;color:#1e4da1;font-size:13px;cursor:pointer;font-family:inherit;border-radius:0 6px 6px 0">ボランティア・内定者</button>
+    </div>
+
+    <div class="list-header">
+      <h2>日程リスト</h2>
+      <div class="list-actions">
+        <button class="btn btn-outline" onclick="openModal('modal-create-list')">日程を一括作成</button>
+        <button class="btn btn-primary" onclick="openModal('modal-create-list')">新規日程リストを作成</button>
+      </div>
+    </div>
+    <div class="pagination">
+      <span>1件 〜 20件（全202件中）</span>
+      <span>&lt;前へ</span>
+      <span class="cur">1</span>
+      <span>2</span><span>3</span><span>4</span><span>5</span>
+      <span>…</span><span>8</span>
+      <span>次へ&gt;</span>
+    </div>
+
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th>日程リスト名</th>
+          <th>全日程数</th>
+          <th>日程の共通設定 ⓘ</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="hr-list-tbody">
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ===================== PAGE: HR LIST DETAIL ===================== -->
+<div class="page" id="page-hr-list-detail">
+  <div class="toast" id="detail-toast" style="display:none"></div>
+  <div class="main">
+    <a class="back-link" onclick="goTo('hr-list')">← OB/OG一覧に戻る</a>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+      <h1 class="ptitle" style="margin-bottom:0">日程リスト詳細</h1>
+      <div>
+        <button class="btn btn-outline" onclick="copyInviteUrl()">🔗 招待URLをコピー</button>
+      </div>
+    </div>
+
+    <div class="detail-card">
+      <div class="detail-title-row">
+        <div>
+          <div class="detail-name" id="detail-list-name">—</div>
+          <div class="detail-sub" id="detail-list-display-name">学生表示名：—</div>
+          <div class="detail-count" id="detail-list-count">📅 0日程</div>
+        </div>
+        <button class="btn btn-outline-gray" onclick="void(0)">✏️ 編集</button>
+      </div>
+    </div>
+
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+      <h2 class="section-hd" style="margin-bottom:0">訪問日程</h2>
+      <button class="btn btn-primary" onclick="openModal('modal-add-schedule')">新規日程を作成</button>
+    </div>
+
+    <table class="vtbl">
+      <thead>
+        <tr>
+          <th>開催状況</th>
+          <th>日程</th>
+          <th>開催場所</th>
+          <th>応募</th>
+          <th>運用サポート設定 ⓘ</th>
+        </tr>
+      </thead>
+      <tbody id="detail-schedule-tbody">
+        <tr>
+          <td colspan="5">
+            <div class="empty-state">
+              <p>開催日程はありません</p>
+              <p>学生が応募する日程を作成しましょう</p>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ===================== PAGE: HR CREATE REQUEST ===================== -->
+<div class="page" id="page-hr-create-request">
+  <div class="main-sm">
+    <a class="back-link" onclick="goTo('hr-list-detail')">← 日程リスト詳細に戻る</a>
+    <h1 class="ptitle">OB/OG日程登録依頼の新規作成(仮)</h1>
+    <div class="psubtitle" id="cr-list-label">日程リスト名〇〇〇〇</div>
+
+    <!-- 共通ルール -->
+    <div class="form-section">
+      <div class="form-section-title">日程リスト共通ルール</div>
+      <div class="form-section-sub">この日程リスト内のすべての日程に適用される共通ルールです</div>
+      <hr class="form-divider">
+
+      <div class="fg">
+        <label class="flbl">開催形式 <span class="req">*</span></label>
+        <div class="radio-row">
+          <label><input type="radio" name="format" value="online" checked id="r-online"> オンライン</label>
+          <label><input type="radio" name="format" value="offline" id="r-offline"> オフライン</label>
+        </div>
+      </div>
+
+      <div class="fg">
+        <label class="flbl">面談時間（1回あたり） <span class="req">*</span></label>
+        <select class="sel" id="cr-duration" style="width:140px">
+          <option value="30">30分</option>
+          <option value="45">45分</option>
+          <option value="60" selected>60分</option>
+          <option value="90">90分</option>
+        </select>
+      </div>
+
+      <div class="fg">
+        <label class="flbl">1日程あたりの定員 <span class="req">*</span></label>
+        <div style="display:flex;align-items:center;gap:8px">
+          <input type="number" class="inp" id="cr-capacity" placeholder="例）10" min="2" style="width:120px">
+          <span style="font-size:13px;color:#444">人</span>
+        </div>
+        <div class="hint">定員は2人以上で入力してください</div>
+        <div class="errmsg" id="cr-capacity-err" style="display:none">定員は2人以上で入力してください</div>
+      </div>
+
+      <div class="fg">
+        <label class="flbl">学生への公開範囲 <span class="req">*</span></label>
+        <select class="sel" id="cr-window" style="width:180px">
+          <option value="7">7日先まで</option>
+          <option value="14" selected>14日先まで</option>
+          <option value="30">30日先まで</option>
+          <option value="60">60日先まで</option>
+          <option value="0">無制限</option>
+        </select>
+        <div class="hint">OBが登録した日程のうち、今日から〇日先までの枠のみ学生に表示されます。時間経過で自動的に切り替わります。</div>
+      </div>
+
+      <div class="fg">
+        <label class="flbl">運用サポート設定</label>
+        <label class="checkbox-label" id="support-toggle-label">
+          <input type="checkbox" id="cr-support-check" onchange="toggleSupport()">
+          <div>
+            <div>自動設定（募集終了・中止）</div>
+            <div class="checkbox-sublabel">指定のタイミングで、「募集の終了」や「最低応募人数に満たない場合の中止」を自動で行えます</div>
+          </div>
+        </label>
+        <div id="support-expand" style="display:none">
+          <div class="support-expand">
+            <div class="support-inner">
+              <div class="support-row">
+                <span>開催の</span>
+                <select class="sel" id="cr-support-timing" style="width:110px">
+                  <option>24時間</option>
+                  <option>48時間</option>
+                  <option>72時間</option>
+                  <option>1週間</option>
+                </select>
+                <span>前に</span>
+              </div>
+              <label class="checkbox-label">
+                <input type="checkbox" id="cr-support-end" onchange="toggleSupportEnd()">
+                <div>
+                  <div>募集を終了する</div>
+                  <div class="checkbox-sublabel">募集終了後、参加人数を担当OB/OGに通知します</div>
+                </div>
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" id="cr-support-cancel" onchange="toggleSupportCancel()">
+                <div>
+                  <div>最低応募人数に満たない場合に自動中止する</div>
+                  <div class="checkbox-sublabel">中止後、学生・担当OB/OG・企業ユーザーに通知します</div>
+                </div>
+              </label>
+              <div id="support-cancel-input" style="display:none;margin-left:23px">
+                <div style="display:flex;align-items:center;gap:8px">
+                  <input type="number" class="inp" id="cr-support-min" placeholder="例）10" style="width:100px" min="1">
+                  <span style="font-size:13px;color:#444">人に満たない場合中止</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- OB/OG登録ルール -->
+    <div class="form-section">
+      <div class="form-section-title">OB/OGへの登録ルール</div>
+      <div class="form-section-sub">OB/OGが日程を登録するときに適用されるルールです</div>
+      <hr class="form-divider">
+
+      <div class="fg">
+        <label class="flbl">開催期間 <span class="req">*</span></label>
+        <div class="form-row" style="align-items:center">
+          <input type="date" class="inp" id="cr-period-from" value="2026-06-01" style="width:160px">
+          <span style="font-size:13px;color:#666">〜</span>
+          <input type="date" class="inp" id="cr-period-to" value="2026-06-30" style="width:160px">
+        </div>
+      </div>
+
+      <div class="fg">
+        <label class="flbl">登録できる時間帯 <span class="req">*</span></label>
+        <div style="display:flex;align-items:center;gap:10px">
+          <input type="time" class="inp" id="cr-time-from" value="09:00" style="width:130px">
+          <span style="font-size:13px;color:#666">〜</span>
+          <input type="time" class="inp" id="cr-time-to" value="18:00" style="width:130px">
+        </div>
+        <div class="hint">(GMT+09:00) 日本標準時</div>
+      </div>
+
+      <div class="fg">
+        <label class="flbl">OB/OG1人あたりの登録上限 <span class="req">*</span></label>
+        <div style="display:flex;align-items:center;gap:12px">
+          <div style="display:flex;align-items:center;gap:8px">
+            <input type="number" class="inp" id="cr-limit" value="3" min="1" style="width:90px" id="cr-limit-input">
+            <span style="font-size:13px;color:#444">回</span>
+          </div>
+          <label class="toggle-row" style="cursor:pointer">
+            <label class="toggle"><input type="checkbox" id="cr-limit-unlimited" onchange="toggleUnlimited()"><span class="toggle-slider"></span></label>
+            <span style="font-size:13px;color:#444">無制限</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="fg">
+        <label class="flbl">開催場所（URL・住所）の入力 <span class="req">*</span></label>
+        <div class="radio-row">
+          <label><input type="radio" name="location" value="required" checked id="r-loc-required"> 必須</label>
+          <label><input type="radio" name="location" value="optional" id="r-loc-optional"> 任意</label>
+        </div>
+      </div>
+
+      <div class="fg">
+        <label class="flbl">日程登録の締切 <span class="req">*</span></label>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <select class="sel" id="cr-deadline-type" style="width:190px">
+            <option>開催日時の2週間前</option>
+            <option>開催日時の1週間前</option>
+            <option>開催日時の3日前</option>
+            <option>開催日時の1日前</option>
+            <option>指定日</option>
+          </select>
+          <input type="date" class="inp" id="cr-deadline-date" value="2026-06-01" style="width:160px">
+        </div>
+      </div>
+    </div>
+
+    <div class="cta-wrap">
+      <button class="btn-cta" onclick="submitRequest()">依頼設定を登録</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== PAGE: HR REQUEST DETAIL ===================== -->
+<div class="page" id="page-hr-request-detail">
+  <div class="toast" id="rd-toast" style="display:none;background:#1e4da1;color:#fff;padding:11px 24px;font-size:13px;font-weight:500;text-align:center">依頼の設定を完了しました！</div>
+  <div class="main-sm">
+    <a class="back-link" onclick="goTo('hr-list-detail')">← 日程リスト詳細に戻る</a>
+    <div class="rd-header-row">
+      <h1 class="ptitle" style="margin-bottom:0">OB/OG日程登録依頼の共有・URL発行(仮)</h1>
+      <button class="btn btn-outline" id="btn-publish" onclick="openModal('modal-publish')">公開</button>
+    </div>
+
+    <!-- テスト用OB/OGアクセスバー -->
+    <div class="test-access-bar" id="test-access-bar" style="display:none">
+      ▶ OB/OGとしてURLにアクセスする（テスト用）
+      <button class="btn btn-outline" style="height:30px;font-size:12px" onclick="goToObogLogin()">OB/OGログイン画面へ</button>
+    </div>
+
+    <div class="rd-card">
+      <div class="rd-card-title">グループOB/OG訪問の一律ルール</div>
+      <div class="rd-card-sub">この日程リスト全体に共通して適用されるルールです。個別の日程枠には表示されません</div>
+      <hr class="rd-divider">
+      <div class="kv-list">
+        <span class="kv-k">開催形式</span><span class="kv-v" id="rd-format">—</span>
+        <span class="kv-k">1日程あたりの定員</span><span class="kv-v" id="rd-capacity">—</span>
+        <span class="kv-k">運用サポート設定</span><span class="kv-v" id="rd-support">—</span>
+      </div>
+    </div>
+
+    <div class="rd-card">
+      <div class="rd-card-title">日程枠のルール</div>
+      <div class="rd-card-sub">OB/OGが日程を登録する際に適用されるルールです</div>
+      <hr class="rd-divider">
+      <div class="kv-list">
+        <span class="kv-k">開催期間</span><span class="kv-v" id="rd-period">—</span>
+        <span class="kv-k">1枠あたりの面談時間</span><span class="kv-v" id="rd-duration">—</span>
+        <span class="kv-k">登録可能時間帯</span><span class="kv-v" id="rd-time-range">—</span>
+        <span class="kv-k">URL/場所の入力可否</span><span class="kv-v" id="rd-location">—</span>
+        <span class="kv-k">1人あたりの登録上限</span><span class="kv-v" id="rd-limit">—</span>
+        <span class="kv-k">日程登録の締切</span><span class="kv-v" id="rd-deadline">—</span>
+        <span class="kv-k">学生への公開範囲</span><span class="kv-v" id="rd-window">—</span>
+      </div>
+      <div class="rd-edit-row">
+        <button class="btn btn-outline-gray" onclick="goTo('hr-create-request')">編集</button>
+      </div>
+    </div>
+
+    <div class="rd-placeholder">登録状況のテーブルなど</div>
+  </div>
+</div>
+
+<!-- ===================== PAGE: OB/OG LOGIN ===================== -->
+<div class="page" id="page-obog-login">
+  <div class="login-wrap">
+    <div class="login-card">
+      <button class="login-social btn-apple">Appleでサインイン</button>
+      <button class="login-social btn-fb">Facebookでサインイン</button>
+      <div class="or-divider">OR</div>
+      <div class="login-lbl">メールアドレス</div>
+      <input class="login-inp" type="email" id="login-email" placeholder="">
+      <div class="login-lbl" style="margin-top:8px">パスワード</div>
+      <input class="login-inp" type="password" id="login-pw" placeholder="">
+      <button class="btn-login" onclick="doLogin()">ログイン</button>
+      <div class="login-links">パスワードをお忘れの方はこちら</div>
+    </div>
+    <div class="login-student"><span>学生としてログイン</span></div>
+    <div class="login-footer-logo">
+      <svg width="26" height="26" viewBox="0 0 28 28" fill="none" style="opacity:.4">
+        <circle cx="14" cy="14" r="13" stroke="#1e4da1" stroke-width="1.2"/>
+        <circle cx="14" cy="14" r="2" fill="#1e4da1"/>
+        <line x1="14" y1="2" x2="14" y2="26" stroke="#1e4da1" stroke-width="1.3" stroke-linecap="round"/>
+        <line x1="3" y1="8.5" x2="25" y2="19.5" stroke="#1e4da1" stroke-width="1.3" stroke-linecap="round"/>
+        <line x1="25" y1="8.5" x2="3" y2="19.5" stroke="#1e4da1" stroke-width="1.3" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="login-footer-links">
+      <span>ご利用規約</span><span>プライバシーポリシー</span><span>運営会社</span><span>ホーム</span>
+    </div>
+    <div style="font-size:11px;color:#bbb;margin-top:8px">Copyright (C) 2017 BizReach, Inc.</div>
+  </div>
+</div>
+
+<!-- ===================== PAGE: OB/OG REGISTER ===================== -->
+<div class="page" id="page-obog-register">
+  <main style="padding:28px 24px 40px;max-width:960px;margin:0 auto">
+    <h1 style="font-size:22px;font-weight:500;color:#1a1a2e;padding-left:13px;border-left:4px solid #1e4da1;margin-bottom:24px;line-height:1.3">グループOB/OG訪問の登録</h1>
+    <div style="font-size:14px;font-weight:500;margin-bottom:4px">日程登録</div>
+    <div style="font-size:12px;color:#888;margin-bottom:16px">以下の条件で日程を登録してください</div>
+
+    <div class="reg-card">
+      <div class="reg-ttl">面談レギュレーション</div>
+      <div class="regcols">
+        <div class="rc"><div class="rc-l">受付期間</div><div class="rc-v" id="reg-period">06/1 〜 06/30</div></div>
+        <div class="rc"><div class="rc-l">面談時間</div><div class="rc-v" id="reg-duration">60分</div></div>
+        <div class="rc"><div class="rc-l">登録上限</div><div class="rc-v" id="reg-limit-label">月3回まで</div></div>
+      </div>
+      <div class="stbar">
+        <div class="stbar-green">今月の登録状況</div>
+        <div class="stbar-body" id="reg-status-body">あと3回登録できます <span>（3回中0回使用済み）</span></div>
+      </div>
+    </div>
+
+    <div id="reg-slotbox"></div>
+
+    <!-- C案フォーム -->
+    <div id="reg-form-area">
+      <div style="font-size:14px;font-weight:500;margin-bottom:12px">新しい日程を登録する</div>
+      <div class="form-card">
+        <div class="frow">
+          <div class="fg">
+            <span style="font-size:12px;color:#555;font-weight:500">日付<span class="req">*</span></span>
+            <div class="dw" id="cwC">
+              <div class="dfield" onclick="togC(event)">
+                <span id="ddC" style="color:#bbb">日付を選択</span>
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" style="flex-shrink:0">
+                  <path d="M2 4.5l5 5 5-5" stroke="#aaa" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <div id="popC" class="fpop dlist" style="display:none"></div>
+            </div>
+          </div>
+          <div class="fg">
+            <span style="font-size:12px;color:#555;font-weight:500">開始時刻<span class="req">*</span></span>
+            <input type="time" class="inp-time" id="tC" value="09:00" onchange="ueC()">
+          </div>
+          <div class="fg">
+            <span style="font-size:12px;color:#555;font-weight:500">終了時刻（自動計算）</span>
+            <div class="etlbl">〜 <span id="eC">10:00</span></div>
+          </div>
+        </div>
+        <div class="fg" style="width:100%;margin-bottom:14px" id="reg-url-fg">
+          <span style="font-size:12px;color:#555;font-weight:500">オンラインURL<span id="reg-url-req" class="req" style="display:none">*</span></span>
+          <input type="url" class="inp-url" id="uC" placeholder="https://zoom.us/....">
+        </div>
+        <div class="fg" style="width:100%;margin-bottom:0">
+          <span style="font-size:12px;color:#555;font-weight:500">場所</span>
+          <input type="text" class="inp-url" id="plC" placeholder="住所">
+        </div>
+        <button class="addbtn" onclick="addSlot()">この日程を追加</button>
+      </div>
+    </div>
+  </main>
+  <div class="reg-btm">
+    <button class="reg-cta" onclick="openConfirmDialog()">登録して確定</button>
+  </div>
+</div>
+
+<!-- ===================== PAGE: OB/OG LIST ===================== -->
+<div class="page" id="page-obog-list">
+  <div class="toast" id="obog-toast" style="display:none;background:#1e4da1;color:#fff;padding:11px 24px;font-size:13px;font-weight:500;text-align:center">グループOB/OG訪問の日程を公開しました</div>
+  <div style="padding:28px 24px 60px;max-width:800px;margin:0 auto">
+    <h1 style="font-size:22px;font-weight:500;padding-left:13px;border-left:4px solid #1e4da1;margin-bottom:24px">グループOB/OG訪問</h1>
+    <h2 style="font-size:15px;font-weight:600;margin-bottom:16px">日程一覧</h2>
+    <div id="obog-schedule-list"></div>
+  </div>
+  <footer class="site-footer">
+    <div class="login-footer-logo">
+      <svg width="20" height="20" viewBox="0 0 28 28" fill="none">
+        <circle cx="14" cy="14" r="13" stroke="#1e4da1" stroke-width="1.2"/>
+        <circle cx="14" cy="14" r="2" fill="#1e4da1"/>
+        <line x1="14" y1="2" x2="14" y2="26" stroke="#1e4da1" stroke-width="1.3" stroke-linecap="round"/>
+        <line x1="3" y1="8.5" x2="25" y2="19.5" stroke="#1e4da1" stroke-width="1.3" stroke-linecap="round"/>
+        <line x1="25" y1="8.5" x2="3" y2="19.5" stroke="#1e4da1" stroke-width="1.3" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="footer-links"><span>ご利用規約</span><span>プライバシーポリシー</span><span>運営会社</span><span>ホーム</span></div>
+    <div class="copyright">Copyright (C) 2017 BizReach, Inc.</div>
+  </footer>
+</div>
+
+<!-- ===================== MODALS ===================== -->
+
+<!-- Modal: Create List -->
+<div class="overlay hidden" id="modal-create-list">
+  <div class="modal" style="width:560px">
+    <div class="modal-header">
+      <span class="modal-title">日程リストの作成</span>
+      <button class="modal-close" onclick="closeModal('modal-create-list')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="fg">
+        <label class="flbl">社内管理名 <span class="req">*</span></label>
+        <input type="text" class="inp" id="ml-internal-name" placeholder="社内管理名を入力">
+      </div>
+      <div class="fg" style="margin-bottom:6px">
+        <label class="flbl">表示名 <span class="req">*</span></label>
+        <input type="text" class="inp" id="ml-display-name" placeholder="表示名を入力">
+        <div class="hint">学生とOB/OGに表示されます</div>
+      </div>
+      <hr class="form-divider">
+      <div style="font-size:13.5px;font-weight:600;margin-bottom:10px">日程の共通設定</div>
+      <label class="checkbox-label">
+        <input type="checkbox" id="ml-auto-cancel">
+        <div>
+          <div>直前に参加人数が0人になった場合に自動中止する</div>
+          <div class="checkbox-sublabel">開催24時間前を過ぎてから参加者全員が欠席した場合、日程を中止し、担当OB/OGと企業ユーザーに通知します</div>
+        </div>
+      </label>
+    </div>
+    <div class="modal-footer">
+      <button class="mf-cancel" onclick="closeModal('modal-create-list')">キャンセル</button>
+      <button class="mf-ok" onclick="createList()">作成</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Add Schedule -->
+<div class="overlay hidden" id="modal-add-schedule">
+  <div class="modal" style="width:520px">
+    <div class="modal-header">
+      <span class="modal-title">新規日程を追加</span>
+      <button class="modal-close" onclick="closeModal('modal-add-schedule')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="add-opt" onclick="void(0)">
+        <div class="add-opt-icon">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+            <rect x="2" y="4" width="18" height="16" rx="2" stroke="#1e4da1" stroke-width="1.5"/>
+            <line x1="2" y1="9" x2="20" y2="9" stroke="#1e4da1" stroke-width="1.5"/>
+            <line x1="7" y1="2" x2="7" y2="6" stroke="#1e4da1" stroke-width="1.5" stroke-linecap="round"/>
+            <line x1="15" y1="2" x2="15" y2="6" stroke="#1e4da1" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="add-opt-body">
+          <div class="add-opt-title">個別に登録</div>
+          <div class="add-opt-desc">登録フォームで、1日程ずつ登録・編集します。</div>
+        </div>
+      </div>
+      <div class="add-opt" onclick="void(0)">
+        <div class="add-opt-icon">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+            <rect x="3" y="2" width="16" height="18" rx="2" stroke="#1e4da1" stroke-width="1.5"/>
+            <line x1="7" y1="8" x2="15" y2="8" stroke="#1e4da1" stroke-width="1.3"/>
+            <line x1="7" y1="12" x2="15" y2="12" stroke="#1e4da1" stroke-width="1.3"/>
+            <line x1="7" y1="16" x2="11" y2="16" stroke="#1e4da1" stroke-width="1.3"/>
+          </svg>
+        </div>
+        <div class="add-opt-body">
+          <div class="add-opt-title">一括で登録</div>
+          <div class="add-opt-desc">専用フォーマットのExcelをアップロードすることで、一括で日程を登録できます。</div>
+        </div>
+      </div>
+      <div class="add-opt new-feat" onclick="goToCreateRequest(); closeModal('modal-add-schedule')">
+        <div class="add-opt-icon">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+            <circle cx="11" cy="8" r="4" stroke="#1e4da1" stroke-width="1.5"/>
+            <path d="M4 19c0-3.9 3.1-7 7-7s7 3.1 7 7" stroke="#1e4da1" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="add-opt-body">
+          <div class="add-opt-title">
+            日程登録依頼(仮)
+            <span class="tag-done" id="request-created-tag" style="display:none">作成済</span>
+          </div>
+          <div class="add-opt-desc">社員が自分で面談日程を登録します。URLを送るだけで、登録した時点で確定されます。(仮)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Publish -->
+<div class="overlay hidden" id="modal-publish">
+  <div class="modal" style="width:380px;border-radius:16px">
+    <div class="modal-body" style="padding:28px">
+      <div class="pub-panel-title">公開設定</div>
+      <div class="pub-row">
+        <span>回答を受け付ける（無効化）</span>
+        <label class="toggle">
+          <input type="checkbox" id="pub-toggle" onchange="handlePublishToggle()">
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+      <button class="pub-url-btn" onclick="copyObogUrl()">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <rect x="5" y="1" width="9" height="11" rx="1.5" stroke="#1e4da1" stroke-width="1.3"/>
+          <rect x="2" y="4" width="9" height="11" rx="1.5" stroke="#1e4da1" stroke-width="1.3" fill="#fff"/>
+        </svg>
+        URLをコピー
+      </button>
+      <div class="pub-copied" id="pub-copied-msg"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Confirm Registration -->
+<div class="overlay hidden" id="modal-confirm-reg">
+  <div class="modal confirm-modal">
+    <div class="modal-header">
+      <span class="modal-title">日程の確定</span>
+      <button class="modal-close" onclick="closeModal('modal-confirm-reg')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:13.5px;line-height:1.7;margin-bottom:4px">以下の日程を公開します。<br>確定後は中止できません。よろしいですか？<br><span style="font-size:12px;color:#888">※応募者がいない日程は後から編集・中止できます</span></p>
+      <ul class="confirm-list" id="confirm-list-items"></ul>
+    </div>
+    <div class="modal-footer">
+      <button class="mf-cancel" onclick="closeModal('modal-confirm-reg')">キャンセル</button>
+      <button class="mf-ok" onclick="confirmSchedules()">確定</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== APP STATE =====
+const DJ = ['日','月','火','水','木','金','土'];
+const APP = {
+  lists: [
+    {id:1, internal:'夏インターン_26卒A', display:'夏インターンシップに参加した学生', count:3234, autoCancel:true},
+    {id:2, internal:'夏インターン_26卒B', display:'夏インターンシップに参加した学生', count:3234, autoCancel:false},
+    {id:3, internal:'夏インターン_26卒C', display:'夏インターンシップに参加した学生', count:3234, autoCancel:false},
+    {id:4, internal:'夏インターン_26卒D', display:'夏インターンシップに参加した学生', count:3234, autoCancel:true},
+  ],
+  currentListId: null,
+  request: null,
+  requestPublished: false,
+  obogSlots: [],    // pending (not yet confirmed)
+  obogSchedules: [] // confirmed
+};
+
+// C-plan dropdown
+let selC = null, coOpen = false;
+const OTHER = {'2026-06-03':3,'2026-06-08':2,'2026-06-12':4,'2026-06-17':1,'2026-06-22':2,'2026-06-25':3};
+
+// ===== NAV =====
+function goTo(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+
+  // headers
+  const hrPages = ['hr-list','hr-list-detail','hr-create-request','hr-request-detail'];
+  const obogPages = ['obog-login','obog-register','obog-list'];
+  document.getElementById('hr-header').style.display = hrPages.includes(page) ? 'block' : 'none';
+  document.getElementById('obog-header').style.display = obogPages.includes(page) ? 'block' : 'none';
+
+  // page-specific setup
+  if (page === 'hr-list') renderHrList();
+  if (page === 'hr-list-detail') renderDetailPage();
+  if (page === 'hr-request-detail') renderRequestDetail();
+  if (page === 'obog-register') initObogRegister();
+  if (page === 'obog-list') renderObogList();
+
+  window.scrollTo(0, 0);
+}
+
+// ===== MODALS =====
+function openModal(id) {
+  const el = document.getElementById(id);
+  el.classList.remove('hidden');
+  if (id === 'modal-publish') {
+    const tog = document.getElementById('pub-toggle');
+    tog.checked = APP.requestPublished;
+  }
+  if (id === 'modal-add-schedule') {
+    const tag = document.getElementById('request-created-tag');
+    tag.style.display = APP.request ? 'inline-block' : 'none';
+  }
+}
+function closeModal(id) {
+  document.getElementById(id).classList.add('hidden');
+}
+document.addEventListener('click', e => {
+  ['modal-create-list','modal-add-schedule','modal-publish','modal-confirm-reg'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el.classList.contains('hidden') && e.target === el) closeModal(id);
+  });
+  if (coOpen) {
+    const w = document.getElementById('cwC');
+    if (w && !w.contains(e.target)) { coOpen=false; document.getElementById('popC').style.display='none'; }
+  }
+});
+
+// ===== HR LIST PAGE =====
+function renderHrList() {
+  const tbody = document.getElementById('hr-list-tbody');
+  let html = '';
+  // Show user-created list first if exists
+  const allLists = APP.lists.slice();
+  if (APP.currentListId && !allLists.find(l => l.id === APP.currentListId)) {
+    // created in session - shouldn't happen since we push to APP.lists
+  }
+  allLists.forEach(list => {
+    const isCurrent = list.id === APP.currentListId;
+    html += `<tr>
+      <td>
+        <div class="list-name" onclick="openList(${list.id})">${list.internal}</div>
+        <div class="list-sub">${list.display}</div>
+      </td>
+      <td class="date-count">📅 ${list.count}日程</td>
+      <td>${list.autoCancel ? '<span class="badge-cancel">直前に参加0人で中止</span>' : ''}</td>
+      <td><div class="tbl-icon-btns">
+        <button class="icon-btn" title="URLコピー">🔗</button>
+        <button class="icon-btn" title="編集">✏️</button>
+      </div></td>
+    </tr>`;
+  });
+  tbody.innerHTML = html;
+}
+
+function openList(id) {
+  APP.currentListId = id;
+  goTo('hr-list-detail');
+}
+
+// ===== CREATE LIST =====
+function createList() {
+  const name = document.getElementById('ml-internal-name').value.trim();
+  const display = document.getElementById('ml-display-name').value.trim();
+  if (!name) { alert('社内管理名を入力してください'); return; }
+  if (!display) { alert('表示名を入力してください'); return; }
+  const autoCancel = document.getElementById('ml-auto-cancel').checked;
+  const newId = Date.now();
+  APP.lists.unshift({ id: newId, internal: name, display: display, count: 0, autoCancel });
+  APP.currentListId = newId;
+  APP.request = null;
+  APP.obogSlots = [];
+  APP.obogSchedules = [];
+  closeModal('modal-create-list');
+  document.getElementById('ml-internal-name').value = '';
+  document.getElementById('ml-display-name').value = '';
+  document.getElementById('ml-auto-cancel').checked = false;
+  goTo('hr-list-detail');
+}
+
+// ===== DETAIL PAGE =====
+function renderDetailPage() {
+  const list = APP.lists.find(l => l.id === APP.currentListId);
+  if (!list) return;
+  document.getElementById('detail-list-name').textContent = list.internal;
+  document.getElementById('detail-list-display-name').textContent = '学生表示名：' + list.display;
+  document.getElementById('cr-list-label').textContent = '日程リスト名　' + list.internal;
+
+  // count: OB/OG confirmed schedules
+  const count = APP.obogSchedules.length;
+  document.getElementById('detail-list-count').textContent = '📅 ' + count + '日程';
+
+  const tbody = document.getElementById('detail-schedule-tbody');
+  if (APP.obogSchedules.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="5"><div class="empty-state"><p>開催日程はありません</p><p>学生が応募する日程を作成しましょう</p></div></td></tr>`;
+  } else {
+    let html = '';
+    APP.obogSchedules.forEach(s => {
+      const dt = new Date(s.date + 'T00:00:00');
+      const label = `${dt.getMonth()+1}/${dt.getDate()}(${DJ[dt.getDay()]}) ${s.time} - ${addMin(s.time, APP.request.duration)}`;
+      html += `<tr>
+        <td><span class="status-badge status-open">募集中</span></td>
+        <td style="font-size:13px">${label}</td>
+        <td style="font-size:12px;color:#1e4da1">${s.url || s.place || '—'}</td>
+        <td style="font-size:13px">0人 / ${APP.request.capacity}人</td>
+        <td style="font-size:12px;color:#888">${APP.request.supportText || '未設定'}</td>
+      </tr>`;
+    });
+    tbody.innerHTML = html;
+  }
+}
+
+// ===== NAVIGATE TO CREATE REQUEST =====
+function goToCreateRequest() {
+  const list = APP.lists.find(l => l.id === APP.currentListId);
+  if (list) document.getElementById('cr-list-label').textContent = '日程リスト名　' + list.internal;
+  goTo('hr-create-request');
+}
+
+// ===== SUPPORT EXPAND =====
+function toggleSupport() {
+  const checked = document.getElementById('cr-support-check').checked;
+  document.getElementById('support-expand').style.display = checked ? 'block' : 'none';
+}
+function toggleSupportEnd() {}
+function toggleSupportCancel() {
+  const checked = document.getElementById('cr-support-cancel').checked;
+  document.getElementById('support-cancel-input').style.display = checked ? 'block' : 'none';
+}
+function toggleUnlimited() {
+  const unlimited = document.getElementById('cr-limit-unlimited').checked;
+  const inp = document.getElementById('cr-limit');
+  inp.disabled = unlimited;
+  inp.style.opacity = unlimited ? '.4' : '1';
+}
+
+// ===== SUBMIT REQUEST =====
+function submitRequest() {
+  const capacity = parseInt(document.getElementById('cr-capacity').value);
+  const errEl = document.getElementById('cr-capacity-err');
+  const inpEl = document.getElementById('cr-capacity');
+  if (!capacity || capacity < 2) {
+    errEl.style.display = 'block';
+    inpEl.classList.add('err');
+    inpEl.focus();
+    return;
+  }
+  errEl.style.display = 'none';
+  inpEl.classList.remove('err');
+
+  const format = document.querySelector('input[name="format"]:checked').value;
+  const duration = parseInt(document.getElementById('cr-duration').value);
+  const supportCheck = document.getElementById('cr-support-check').checked;
+  const periodFrom = document.getElementById('cr-period-from').value;
+  const periodTo = document.getElementById('cr-period-to').value;
+  const timeFrom = document.getElementById('cr-time-from').value;
+  const timeTo = document.getElementById('cr-time-to').value;
+  const unlimited = document.getElementById('cr-limit-unlimited').checked;
+  const limit = unlimited ? null : parseInt(document.getElementById('cr-limit').value);
+  const location = document.querySelector('input[name="location"]:checked').value;
+  const deadlineType = document.getElementById('cr-deadline-type').value;
+  const windowDays = parseInt(document.getElementById('cr-window').value);
+
+  let supportText = '未設定';
+  if (supportCheck) {
+    const timing = document.getElementById('cr-support-timing').value;
+    const endCheck = document.getElementById('cr-support-end').checked;
+    const cancelCheck = document.getElementById('cr-support-cancel').checked;
+    const minPeople = document.getElementById('cr-support-min').value;
+    const parts = [];
+    if (endCheck) parts.push('募集終了');
+    if (cancelCheck) parts.push(`最低${minPeople || '?'}人未達で中止`);
+    supportText = parts.length ? `開催${timing}前：${parts.join('・')}` : '未設定';
+  }
+
+  APP.request = {
+    format: format === 'online' ? 'オンライン' : 'オフライン',
+    duration, capacity, supportText,
+    periodFrom, periodTo, timeFrom, timeTo,
+    limit, limitUnlimited: unlimited,
+    location: location === 'required' ? '必須' : '任意',
+    deadlineType,
+    windowDays,
+  };
+  APP.requestPublished = false;
+
+  goTo('hr-request-detail');
+  setTimeout(() => {
+    const t = document.getElementById('rd-toast');
+    t.style.display = 'block';
+    setTimeout(() => { t.style.display = 'none'; }, 3000);
+  }, 100);
+}
+
+// ===== REQUEST DETAIL PAGE =====
+function renderRequestDetail() {
+  if (!APP.request) return;
+  const r = APP.request;
+  document.getElementById('rd-format').textContent = r.format;
+  document.getElementById('rd-capacity').textContent = r.capacity + '人';
+  document.getElementById('rd-support').textContent = r.supportText;
+  document.getElementById('rd-period').textContent = fmtDate(r.periodFrom) + ' - ' + fmtDate(r.periodTo);
+  document.getElementById('rd-duration').textContent = r.duration + '分';
+  document.getElementById('rd-time-range').textContent = r.timeFrom + ' - ' + r.timeTo;
+  document.getElementById('rd-location').textContent = r.location;
+  document.getElementById('rd-limit').textContent = r.limitUnlimited ? '無制限' : r.limit + '回';
+  document.getElementById('rd-deadline').textContent = r.deadlineType;
+  document.getElementById('rd-window').textContent = r.windowDays === 0 ? '無制限（全期間表示）' : `今日から${r.windowDays}日先までの日程を表示`;
+
+  const testBar = document.getElementById('test-access-bar');
+  testBar.style.display = APP.requestPublished ? 'flex' : 'none';
+
+  const pubBtn = document.getElementById('btn-publish');
+  pubBtn.textContent = APP.requestPublished ? '公開中' : '公開';
+  pubBtn.style.background = APP.requestPublished ? '#1e9e6f' : '';
+  pubBtn.style.color = APP.requestPublished ? '#fff' : '';
+  pubBtn.style.borderColor = APP.requestPublished ? '#1e9e6f' : '';
+}
+
+function fmtDate(s) {
+  if (!s) return '—';
+  const d = new Date(s + 'T00:00:00');
+  return `${d.getFullYear()}/${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getDate()).padStart(2,'0')}`;
+}
+
+// ===== PUBLISH =====
+function handlePublishToggle() {
+  const on = document.getElementById('pub-toggle').checked;
+  APP.requestPublished = on;
+  renderRequestDetail();
+  if (on) {
+    document.getElementById('test-access-bar').style.display = 'flex';
+  }
+}
+
+function copyObogUrl() {
+  const url = 'https://campus.bizreach.jp/obog/schedule/req_abc123xyz';
+  navigator.clipboard.writeText(url).catch(() => {});
+  const msg = document.getElementById('pub-copied-msg');
+  msg.textContent = 'コピーしました：' + url;
+  setTimeout(() => { msg.textContent = ''; }, 3000);
+}
+
+function copyInviteUrl() {
+  navigator.clipboard.writeText('https://campus.bizreach.jp/group/invite/list_abc123').catch(() => {});
+  showToast('招待URLをコピーしました');
+}
+
+// ===== GO TO OBOG LOGIN =====
+function goToObogLogin() {
+  closeModal('modal-publish');
+  goTo('obog-login');
+}
+
+function doLogin() {
+  goTo('obog-register');
+}
+
+// ===== OB/OG REGISTER (C案) =====
+function initObogRegister() {
+  const r = APP.request || {};
+  // Apply regulation values
+  const from = r.periodFrom || '2026-06-01';
+  const to = r.periodTo || '2026-06-30';
+  const fromD = new Date(from + 'T00:00:00');
+  const toD = new Date(to + 'T00:00:00');
+  document.getElementById('reg-period').textContent =
+    `${fromD.getMonth()+1}/${fromD.getDate()} 〜 ${toD.getMonth()+1}/${toD.getDate()}`;
+  document.getElementById('reg-duration').textContent = (r.duration || 60) + '分';
+
+  const maxReg = r.limitUnlimited ? '∞' : (r.limit || 3);
+  document.getElementById('reg-limit-label').textContent = r.limitUnlimited ? '無制限' : `月${maxReg}回まで`;
+
+  // URL required indicator
+  const urlReq = document.getElementById('reg-url-req');
+  if (urlReq) urlReq.style.display = r.location === '必須' ? 'inline' : 'none';
+
+  updateRegStatus();
+  renderDropC();
+  ueC();
+}
+
+const regMAX = () => APP.request?.limitUnlimited ? 999 : (APP.request?.limit || 3);
+const regDUR = () => APP.request?.duration || 60;
+
+function updateRegStatus() {
+  const used = APP.obogSlots.length;
+  const max = regMAX();
+  const rem = max === 999 ? '∞' : (max - used);
+  const total = max === 999 ? '無制限' : max + '回中' + used + '回使用済み';
+  document.getElementById('reg-status-body').innerHTML = `あと${rem}回登録できます <span>（${total}）</span>`;
+  renderSlotBox();
+}
+
+function addMin(t, m) {
+  if (!t) return '--:--';
+  const [h, mi] = t.split(':').map(Number), tot = h * 60 + mi + m;
+  return `${String(Math.floor(tot/60)).padStart(2,'0')}:${String(tot%60).padStart(2,'0')}`;
+}
+function ueC() {
+  const t = document.getElementById('tC')?.value;
+  const el = document.getElementById('eC');
+  if (el) el.textContent = t ? addMin(t, regDUR()) : '--:--';
+}
+
+function renderDropC() {
+  const p = document.getElementById('popC');
+  if (!coOpen) return;
+  const r = APP.request || {};
+  const from = r.periodFrom || '2026-06-01';
+  const to = r.periodTo || '2026-06-30';
+  const fromD = new Date(from + 'T00:00:00');
+  const toD = new Date(to + 'T00:00:00');
+  let h = '';
+  const cur = new Date(fromD);
+  while (cur <= toD) {
+    const y = cur.getFullYear(), mo = cur.getMonth()+1, d = cur.getDate();
+    const dt = `${y}-${String(mo).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const dw = cur.getDay();
+    const n = (OTHER[dt]||0) + APP.obogSlots.filter(s => s.date === dt).length;
+    const sel = selC === dt;
+    // 学生への公開ウィンドウ判定
+    const windowDays = APP.request?.windowDays ?? 14;
+    const today = new Date(); today.setHours(0,0,0,0);
+    const dtDate = new Date(dt + 'T00:00:00');
+    const diffDays = Math.floor((dtDate - today) / 86400000);
+    const hiddenFromStudent = windowDays > 0 && diffDays > windowDays;
+    h += `<div class="dli${sel?' on':''}" onclick="sdC('${dt}')">
+      <span style="${dw===0||dw===6?'color:#bbb':''}">${mo}月${d}日（${DJ[dw]}）</span>
+      <span class="dc">${hiddenFromStudent ? '学生非表示' : (n > 0 ? `${n}件登録済み` : '')}</span>
+    </div>`;
+    cur.setDate(cur.getDate() + 1);
+  }
+  p.innerHTML = h;
+}
+
+function togC(e) {
+  e && e.stopPropagation();
+  coOpen = !coOpen;
+  const p = document.getElementById('popC');
+  p.style.display = coOpen ? 'block' : 'none';
+  if (coOpen) renderDropC();
+}
+
+function sdC(dt) {
+  selC = dt;
+  coOpen = false;
+  document.getElementById('popC').style.display = 'none';
+  const d = document.getElementById('ddC');
+  const x = new Date(dt + 'T00:00:00');
+  d.textContent = `${x.getFullYear()}/${String(x.getMonth()+1).padStart(2,'0')}/${String(x.getDate()).padStart(2,'0')}`;
+  d.style.color = '#1a1a2e';
+  renderDropC();
+}
+
+function addSlot() {
+  const t = document.getElementById('tC').value;
+  if (!selC) { alert('日付を選択してください'); return; }
+  if (!t) { alert('時刻を入力してください'); return; }
+  const max = regMAX();
+  if (APP.obogSlots.length >= max && max !== 999) { alert('登録上限に達しています'); return; }
+  const dup = APP.obogSlots.some(s => s.date === selC && s.time === t);
+  if (dup) { alert('この日時はすでに登録されています'); return; }
+
+  const url = document.getElementById('uC').value;
+  const place = document.getElementById('plC').value;
+  if (APP.request?.location === '必須' && !url && !place) {
+    alert('開催場所（URLまたは住所）を入力してください');
+    return;
+  }
+
+  APP.obogSlots.push({ date: selC, time: t, dur: regDUR(), url, place });
+  document.getElementById('uC').value = '';
+  document.getElementById('plC').value = '';
+  updateRegStatus();
+  renderDropC();
+}
+
+function delSlot(date, time) {
+  APP.obogSlots = APP.obogSlots.filter(s => !(s.date === date && s.time === time));
+  updateRegStatus();
+  renderDropC();
+}
+
+function renderSlotBox() {
+  const sb = document.getElementById('reg-slotbox');
+  if (!APP.obogSlots.length) { sb.innerHTML = ''; return; }
+  const sorted = [...APP.obogSlots].sort((a,b) => a.date.localeCompare(b.date)||a.time.localeCompare(b.time));
+  const dt = d => { const x = new Date(d+'T00:00:00'); return `${x.getMonth()+1}/${x.getDate()}(${DJ[x.getDay()]})`; };
+  sb.innerHTML = `<div class="slots-card">
+    <div class="slots-hdr"><strong>登録済の日程</strong>&ensp;全${sorted.length}件</div>
+    ${sorted.map(s => `<div class="slot-row">
+      <span class="slot-tm">${dt(s.date)} ${s.time} - ${addMin(s.time, s.dur)}</span>
+      <span class="slot-url">${s.url || s.place || ''}</span>
+      <div class="slot-acts">
+        <button class="ibtn" onclick="delSlot('${s.date}','${s.time}')" title="削除">
+          <svg width="15" height="15" viewBox="0 0 15 15" fill="none">
+            <path d="M2 4h11M5 4V2.5h5V4M3 4l.9 8.5h7.2L12 4" stroke="#d94444" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+    </div>`).join('')}
+  </div>`;
+}
+
+// ===== CONFIRM DIALOG =====
+function openConfirmDialog() {
+  if (!APP.obogSlots.length) { alert('日程が登録されていません'); return; }
+  const sorted = [...APP.obogSlots].sort((a,b) => a.date.localeCompare(b.date)||a.time.localeCompare(b.time));
+  const dt = d => { const x = new Date(d+'T00:00:00'); return `${x.getMonth()+1}/${x.getDate()}(${DJ[x.getDay()]})`; };
+  const items = sorted.map(s => `<li>${dt(s.date)} ${s.time} - ${addMin(s.time, s.dur)}</li>`).join('');
+  document.getElementById('confirm-list-items').innerHTML = items;
+  openModal('modal-confirm-reg');
+}
+
+function confirmSchedules() {
+  // Move slots to confirmed schedules
+  APP.obogSchedules = [...APP.obogSchedules, ...APP.obogSlots];
+  APP.obogSlots = [];
+  closeModal('modal-confirm-reg');
+
+  // Update list count
+  const list = APP.lists.find(l => l.id === APP.currentListId);
+  if (list) list.count = APP.obogSchedules.length;
+
+  goTo('obog-list');
+  setTimeout(() => {
+    const t = document.getElementById('obog-toast');
+    t.style.display = 'block';
+    setTimeout(() => { t.style.display = 'none'; }, 3000);
+  }, 100);
+}
+
+// ===== OB/OG LIST PAGE =====
+function renderObogList() {
+  const container = document.getElementById('obog-schedule-list');
+  const r = APP.request || {};
+  const listName = (() => {
+    const list = APP.lists.find(l => l.id === APP.currentListId);
+    return list ? list.display : 'インターン参加学生';
+  })();
+
+  const sorted = [...APP.obogSchedules].sort((a,b) => a.date.localeCompare(b.date)||a.time.localeCompare(b.time));
+  const today = new Date(); today.setHours(0,0,0,0);
+  const windowDays = APP.request?.windowDays ?? 14;
+
+  let html = '';
+  sorted.forEach(s => {
+    const dt = new Date(s.date + 'T00:00:00');
+    const isPast = dt < today;
+    const diffDays = Math.floor((dt - today) / 86400000);
+    const isPrePublish = !isPast && windowDays > 0 && diffDays > windowDays;
+    const dateLabel = `${(dt.getMonth()+1).toString().padStart(2,'0')}/${dt.getDate().toString().padStart(2,'0')}(${DJ[dt.getDay()]}) ${s.time} - ${addMin(s.time, s.dur)}`;
+    const badge = isPast
+      ? '<span class="status-badge status-closed">終了</span>'
+      : isPrePublish
+        ? '<span class="status-badge status-pre">公開前</span>'
+        : '<span class="status-badge status-open">募集中</span>';
+    const cancelDt = (() => {
+      const d = new Date(dt);
+      d.setDate(d.getDate() - 7);
+      return `${(d.getMonth()+1).toString().padStart(2,'0')}/${d.getDate().toString().padStart(2,'0')}(${DJ[d.getDay()]}) ${s.time}`;
+    })();
+
+    html += `<div class="obog-schedule-card">
+      <div class="osc-header">
+        <div>
+          <div class="osc-date">${dateLabel}</div>
+          <div class="osc-list-name">${listName}</div>
+        </div>
+        ${badge}
+      </div>
+      <div class="osc-body">
+        <div class="osc-info-row">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" style="flex-shrink:0;margin-top:1px">
+            <rect x="1" y="4" width="14" height="9" rx="1.5" stroke="#1e4da1" stroke-width="1.3"/>
+            <path d="M11 4V3a2 2 0 0 0-6 0v1" stroke="#1e4da1" stroke-width="1.3"/>
+          </svg>
+          <div>
+            <div>オンライン</div>
+            ${s.url ? `<a href="${s.url}" onclick="return false">${s.url}</a>` : '<span style="color:#bbb;font-size:12px">URLなし</span>'}
+          </div>
+        </div>
+        <div class="osc-attendee">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <circle cx="8" cy="6" r="3" stroke="#555" stroke-width="1.2"/>
+            <path d="M2 15c0-3.3 2.7-6 6-6s6 2.7 6 6" stroke="#555" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+          </svg>
+          <span>参加予定0人（定員${r.capacity || 10}人）</span>
+        </div>
+        <div class="osc-warning">${cancelDt}までに、応募者が1名に満たない場合中止になります。</div>
+        <div class="osc-actions">
+          <button class="btn-ghost" disabled>✉ 学生への遅刻連絡</button>
+          <button class="btn-cancel" onclick="cancelSchedule('${s.date}','${s.time}')">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+              <rect x="1" y="3" width="12" height="9" rx="1.2" stroke="#1e4da1" stroke-width="1.2"/>
+              <path d="M1 5l6 4.5L13 5" stroke="#1e4da1" stroke-width="1.2"/>
+            </svg>
+            日程を中止して連絡
+          </button>
+        </div>
+      </div>
+    </div>`;
+  });
+
+  container.innerHTML = html || '<p style="color:#888;font-size:14px;text-align:center;padding:40px 0">日程がありません</p>';
+}
+
+function cancelSchedule(date, time) {
+  if (!confirm('この日程を中止してもよろしいですか？\n担当OB/OGと学生に通知されます。')) return;
+  APP.obogSchedules = APP.obogSchedules.filter(s => !(s.date === date && s.time === time));
+  renderObogList();
+}
+
+// ===== UTILS =====
+function showToast(msg) {
+  const t = document.getElementById('global-toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ===== INIT =====
+goTo('hr-list');
+</script>
+</body>
+</html>
